@@ -1,0 +1,117 @@
+-- Table: public.Alternative
+
+-- DROP TABLE IF EXISTS public."Alternative";
+
+CREATE TABLE IF NOT EXISTS public."Alternative"
+(
+    "Alternative_id" bigint NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 ),
+    "Alternative_name" text COLLATE pg_catalog."default",
+    CONSTRAINT "Alternative_pkey" PRIMARY KEY ("Alternative_id")
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public."Alternative"
+    OWNER to postgres:
+-- Table: public.Criterion
+
+-- DROP TABLE IF EXISTS public."Criterion";
+
+CREATE TABLE IF NOT EXISTS public."Criterion"
+(
+    "Criterion_id" bigint NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 ),
+    "Criterion_name" text COLLATE pg_catalog."default",
+    CONSTRAINT "Criterion_pkey" PRIMARY KEY ("Criterion_id")
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public."Criterion"
+    OWNER to postgres;
+-- Table: public.LPR
+
+-- DROP TABLE IF EXISTS public."LPR";
+
+CREATE TABLE IF NOT EXISTS public."LPR"
+(
+    "LPR_id" bigint NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 ),
+    "LPR_name" text COLLATE pg_catalog."default",
+    "LPR_description" text COLLATE pg_catalog."default",
+    "LPR_range" bigint,
+    CONSTRAINT "LPR_pkey" PRIMARY KEY ("LPR_id")
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public."LPR"
+    OWNER to postgres;
+-- Table: public.Result
+
+-- DROP TABLE IF EXISTS public."Result";
+
+CREATE TABLE IF NOT EXISTS public."Result"
+(
+    "Result_id" bigint NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 ),
+    "LPR_id" bigint,
+    "Alternative_id" bigint,
+    "Alternative_range" bigint,
+    CONSTRAINT "Result_pkey" PRIMARY KEY ("Result_id"),
+    CONSTRAINT "Result_Alternative_id_fkey" FOREIGN KEY ("Alternative_id")
+        REFERENCES public."Alternative" ("Alternative_id") MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+        NOT VALID,
+    CONSTRAINT "Result_LPR_id_fkey" FOREIGN KEY ("LPR_id")
+        REFERENCES public."LPR" ("LPR_id") MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public."Result"
+    OWNER to postgres;
+-- Table: public.Vector
+
+-- DROP TABLE IF EXISTS public."Vector";
+
+CREATE TABLE IF NOT EXISTS public."Vector"
+(
+    "Vector_id" bigint NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 ),
+    "Alternative_id" bigint,
+    "Criterion_id" bigint,
+    "Mark" text COLLATE pg_catalog."default",
+    CONSTRAINT "Vector_pkey" PRIMARY KEY ("Vector_id"),
+    CONSTRAINT "Vector_Alternative_id_fkey" FOREIGN KEY ("Alternative_id")
+        REFERENCES public."Alternative" ("Alternative_id") MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+        NOT VALID,
+    CONSTRAINT "Vector_Criterion_id_fkey" FOREIGN KEY ("Criterion_id")
+        REFERENCES public."Criterion" ("Criterion_id") MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+        NOT VALID
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public."Vector"
+    OWNER to postgres;
+-- Database: postgres
+
+-- DROP DATABASE IF EXISTS postgres;
+
+CREATE DATABASE postgres
+    WITH
+    OWNER = postgres
+    ENCODING = 'UTF8'
+    LC_COLLATE = 'Ukrainian_Ukraine.1251'
+    LC_CTYPE = 'Ukrainian_Ukraine.1251'
+    LOCALE_PROVIDER = 'libc'
+    TABLESPACE = pg_default
+    CONNECTION LIMIT = -1
+    IS_TEMPLATE = False;
+
+COMMENT ON DATABASE postgres
+    IS 'default administrative connection database';

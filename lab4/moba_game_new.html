@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>< MOTI > Лабораторна 4</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --bg-color: #050505;
+            --panel-bg: #111111;
+            --text-main: #e0e0e0;
+            --text-muted: #666666;
+            --border-color: #222222;
+            --cyan: #00f3ff;
+            --red: #ff2a6d;
+            --green: #05ffa1;
+            --yellow: #fcee0a;
+            --purple: #b026ff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1, h2, h3 {
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { color: var(--cyan); text-shadow: 0 0 10px rgba(0, 243, 255, 0.3); margin-bottom: 10px; }
+
+        .section { max-width: 1000px; margin: 0 auto; animation: fadeIn 0.4s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .engine-card { 
+            background: var(--panel-bg); 
+            border: 1px solid var(--border-color); 
+            padding: 25px; 
+            border-radius: 4px; 
+            margin-bottom: 25px;
+        }
+        .engine-card h3 { 
+            margin-top: 0; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px; 
+            color: var(--cyan); 
+        }
+
+        p, ul { font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+        ul strong { color: var(--text-main); }
+
+        .btn {
+            background: transparent; border: 1px solid; padding: 10px 20px;
+            font-family: inherit; cursor: pointer; transition: all 0.3s;
+            text-transform: uppercase; font-size: 12px; font-weight: 700;
+            border-radius: 2px; color: white; text-align: center;
+            display: inline-block;
+        }
+        .btn-cyan { border-color: var(--cyan); color: var(--cyan); }
+        .btn-cyan:hover { background: var(--cyan); color: #000; box-shadow: 0 0 15px var(--cyan); }
+        
+        .btn-purple { border-color: var(--purple); color: var(--purple); font-size: 14px; padding: 12px 30px; }
+        .btn-purple:hover { background: var(--purple); color: #000; box-shadow: 0 0 20px var(--purple); }
+
+        .action-panel { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 25px; }
+
+        .matrix-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .matrix-table th { background: #1a1a1a; text-align: center; border: 1px solid var(--border-color); color: var(--purple); padding: 12px; font-weight: normal; }
+        .matrix-table td { border: 1px solid var(--border-color); padding: 0; text-align: center; position: relative; transition: all 0.3s;}
+        
+        .matrix-table input {
+            width: 100%; height: 100%; background: transparent; border: none;
+            color: var(--text-main); font-family: inherit; font-size: 16px; font-weight: bold;
+            text-align: center; padding: 15px; outline: none; transition: 0.3s; margin: 0;
+        }
+        .matrix-table input:focus { color: var(--cyan); text-shadow: 0 0 8px var(--cyan); background: rgba(0, 243, 255, 0.05); }
+
+        .hud-highlight {
+            background: rgba(255, 42, 109, 0.15) !important;
+            box-shadow: inset 0 0 15px rgba(255, 42, 109, 0.5);
+            border: 1px solid var(--red) !important;
+        }
+        .hud-highlight input { color: var(--red); text-shadow: 0 0 8px var(--red); }
+
+        .result-card { 
+            background: var(--bg-color); border: 1px solid var(--border-color); 
+            padding: 20px; border-radius: 4px; text-align: center; margin-bottom: 20px;
+        }
+        .result-card.win { border-color: var(--green); box-shadow: 0 0 15px rgba(5, 255, 161, 0.1); }
+        .result-card.loss { border-color: var(--red); box-shadow: 0 0 15px rgba(255, 42, 109, 0.1); }
+        
+        .combat-log {
+            background: #0a0a0a; border: 1px solid var(--border-color); padding: 15px;
+            max-height: 200px; overflow-y: auto; font-size: 12px; text-align: left;
+            color: var(--text-muted);
+        }
+
+        .combat-log span.win { color: var(--green); font-weight: bold; }
+        .combat-log span.loss { color: var(--red); font-weight: bold; }
+        .combat-log span.draw { color: var(--text-main); font-weight: bold; }
+
+        .combat-log::-webkit-scrollbar { width: 6px; }
+        .combat-log::-webkit-scrollbar-track { background: transparent; }
+        .combat-log::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .combat-log::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+        .text-win { color: var(--green); text-shadow: 0 0 8px var(--green); }
+        .text-loss { color: var(--red); text-shadow: 0 0 8px var(--red); }
+        .text-draw { color: var(--text-main); }
+        .text-cyan { color: var(--cyan); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>< MOTI ></h1>
+        <p class="text-muted">Лабораторна робота №4: Матричні ігри (MOBA)</p>
+    </div>
+
+    <div class="section">
+        
+        <div class="engine-card">
+            <h3>ДОВІДКА: Laning Phase</h3>
+            <p><strong>Суть:</strong> Антагоністична гра з нульовою сумою. Ви граєте на лінії проти комп'ютера. Ваш виграш (в умовному золоті) автоматично дорівнює втратам супротивника.</p>
+            <ul>
+                <li><strong>Харас:</strong> Агресивний напад. Перемагає "Фарм", але програє "Захисту".</li>
+                <li><strong>Фарм:</strong> Фокус на ресурсах. Перемагає "Захист", але програє "Харасу".</li>
+                <li><strong>Роум:</strong> Відхід на іншу лінію. Ефективно проти "Захисту", але карається "Фармом".</li>
+                <li><strong>Захист:</strong> Стояння під вежею. Перекриває "Харас", але віддає лінію під "Фарм" та "Роум".</li>
+            </ul>
+        </div>
+
+        <div class="engine-card">
+            <h3>МАТРИЦЯ ВИГРАШІВ (РЕДАГОВАНА)</h3>
+            <table class="matrix-table" id="gameMatrix">
+                <thead>
+                    <tr id="matrixHeadRow"></tr>
+                </thead>
+                <tbody id="matrixBody"></tbody>
+            </table>
+        </div>
+
+        <div class="engine-card">
+            <h3 style="text-align: center; border: none; margin-bottom: 20px;">ПАНЕЛЬ КЕРУВАННЯ: ВАШ ХІД</h3>
+            
+            <div class="action-panel" id="actionPanel">
+            </div>
+
+            <div id="turnResult" class="result-card" style="display:none;"></div>
+
+            <h3 style="border: none; font-size: 14px; margin-bottom: 10px;">БОЙОВИЙ ЛОГ:</h3>
+            <div id="gameLog" class="combat-log"></div>
+        </div>
+
+        <div class="engine-card" style="text-align: center;">
+            <h3 style="border: none; color: var(--purple);">АНАЛІТИЧНИЙ МОДУЛЬ: ПОШУК МАКСИМІНУ</h3>
+            <p style="margin-bottom: 25px;">Підрахунок найкращої гарантованої стратегії для Гравця 1 в умовах повної невизначеності (критерій Вальда).</p>
+            
+            <button class="btn btn-purple" onclick="calculateMaximin()">ОБЧИСЛИТИ ОПТИМАЛЬНУ СТРАТЕГІЮ</button>
+            
+            <div id="maximinResult" class="result-card" style="display:none; margin-top: 25px; border-color: var(--purple); text-align: left;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const strategies = ["Харас", "Фарм", "Роум", "Захист"];
+        
+        let matrixData = [
+            [   0,   30, -20, -15],
+            [ -30,    0,  40,  25],
+            [  20,  -40,   0,  20],
+            [  15,  -25, -20,   0]
+        ];
+
+        let turnCount = 0;
+        const matrixSize = strategies.length;
+
+        function initGameUI() {
+            let headTr = document.getElementById('matrixHeadRow');
+            headTr.innerHTML = '<th style="color: var(--text-muted);">Ви \\ Ворог</th>';
+            strategies.forEach(s => { headTr.innerHTML += `<th>${s}</th>`; });
+
+            const tbody = document.getElementById('matrixBody');
+            tbody.innerHTML = '';
+            for (let i = 0; i < matrixSize; i++) {
+                let tr = document.createElement('tr');
+                let th = document.createElement('th');
+                th.innerText = strategies[i];
+                tr.appendChild(th);
+                
+                for (let j = 0; j < matrixSize; j++) {
+                    let td = document.createElement('td');
+                    td.id = `cell-${i}-${j}`;
+                    td.innerHTML = `<input type="number" id="input-${i}-${j}" value="${matrixData[i][j]}" onchange="updateMatrix(${i}, ${j})">`;
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            }
+
+            const actionPanel = document.getElementById('actionPanel');
+            actionPanel.innerHTML = '';
+            strategies.forEach((s, index) => {
+                actionPanel.innerHTML += `<button class="btn btn-cyan" onclick="playTurn(${index})">ЗІГРАТИ: ${s}</button>`;
+            });
+        }
+
+        function updateMatrix(i, j) {
+            const val = parseInt(document.getElementById(`input-${i}-${j}`).value);
+            matrixData[i][j] = isNaN(val) ? 0 : val;
+        }
+
+        function playTurn(player1Move) {
+            turnCount++;
+            
+            for(let i=0; i<matrixSize; i++) {
+                for(let j=0; j<matrixSize; j++) {
+                    document.getElementById(`cell-${i}-${j}`).classList.remove('hud-highlight');
+                }
+            }
+
+            const player2Move = Math.floor(Math.random() * matrixSize);
+            const payoff = matrixData[player1Move][player2Move];
+
+            document.getElementById(`cell-${player1Move}-${player2Move}`).classList.add('hud-highlight');
+
+            let textClass, statusWord;
+            if (payoff > 0) { textClass = 'text-win'; statusWord = 'ПЕРЕВАГА'; }
+            else if (payoff < 0) { textClass = 'text-loss'; statusWord = 'ВТРАТА'; }
+            else { textClass = 'text-draw'; statusWord = 'НІЧИЯ'; }
+
+            const resultDiv = document.getElementById('turnResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result-card ${payoff > 0 ? 'win' : payoff < 0 ? 'loss' : ''}`;
+            resultDiv.innerHTML = `ВИ: <span class="text-cyan">${strategies[player1Move]}</span> &nbsp;|&nbsp; 
+                                   ВОРОГ: <span class="text-cyan">${strategies[player2Move]}</span> <br><br>
+                                   РЕЗУЛЬТАТ: <span class="${textClass}" style="font-size: 24px; font-weight: bold;">${statusWord} ${payoff} G</span>`;
+
+            const logDiv = document.getElementById('gameLog');
+            let logClass = payoff > 0 ? 'win' : payoff < 0 ? 'loss' : 'draw';
+            let logEntry = `<div style="margin-bottom: 5px; border-bottom: 1px dashed #222; padding-bottom: 5px;">
+                [РАУНД ${turnCount}] <b>${strategies[player1Move]}</b> vs <b>${strategies[player2Move]}</b> 
+                <span style="float:right;" class="${logClass}">${statusWord} ${payoff}</span>
+            </div>`;
+            logDiv.innerHTML = logEntry + logDiv.innerHTML;
+        }
+
+        function calculateMaximin() {
+            let rowMins = [];
+            
+            for (let i = 0; i < matrixSize; i++) {
+                let min = Infinity;
+                for (let j = 0; j < matrixSize; j++) {
+                    if (matrixData[i][j] < min) min = matrixData[i][j];
+                }
+                rowMins.push(min);
+            }
+
+            let maximin = Math.max(...rowMins);
+            
+            let optimalStrats = [];
+            let detailsHtml = '';
+            for (let i = 0; i < matrixSize; i++) {
+                let isOpt = rowMins[i] === maximin;
+                detailsHtml += `<div style="margin-bottom: 5px; color: ${isOpt ? 'var(--text-main)' : 'var(--text-muted)'}">
+                    > ${strategies[i]}: мінімум <b>${rowMins[i]}</b>
+                </div>`;
+                if (isOpt) optimalStrats.push(strategies[i]);
+            }
+
+            const resDiv = document.getElementById('maximinResult');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `
+                <div style="font-size: 12px; color: var(--purple); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Рядкові мінімуми:</div>
+                <div style="margin-left: 10px; margin-bottom: 20px; font-family: inherit;">${detailsHtml}</div>
+                <div style="font-size: 16px;">
+                    ЗНАЧЕННЯ МАКСИМІНУ: <span style="color: var(--yellow); font-weight: bold; text-shadow: 0 0 10px rgba(252, 238, 10, 0.3);">${maximin}</span> <br><br>
+                    ОПТИМАЛЬНА СТРАТЕГІЯ: <span style="color: var(--cyan); font-weight: bold; font-size: 20px;">${optimalStrats.join(' або ')}</span>
+                </div>
+            `;
+        }
+
+        window.onload = initGameUI;
+    </script>
+</body>
+</html>

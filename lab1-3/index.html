@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вибір рушія</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-color: #050505;
+            --panel-bg: #111111;
+            --text-main: #e0e0e0;
+            --text-muted: #666666;
+            --border-color: #222222;
+            --cyan: #00f3ff;
+            --red: #ff2a6d;
+            --green: #05ffa1;
+            --yellow: #fcee0a;
+            --purple: #b026ff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1, h2, h3 {
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: var(--cyan);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 10px 20px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--cyan);
+            text-shadow: 0 0 8px var(--cyan);
+        }
+
+        .section {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: fadeIn 0.4s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input, select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #444;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            padding: 10px 5px;
+            outline: none;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        input:focus, select:focus {
+            border-bottom: 1px solid var(--cyan);
+        }
+
+        select option {
+            background: var(--bg-color);
+            color: white;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid;
+            padding: 10px 20px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 2px;
+            color: white;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-cyan {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .btn-cyan:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .btn-yellow {
+            border-color: var(--yellow);
+            color: var(--yellow);
+            font-size: 14px;
+            padding: 12px 30px;
+        }
+
+        .btn-yellow:hover {
+            background: var(--yellow);
+            color: #000;
+            box-shadow: 0 0 20px var(--yellow);
+        }
+
+        .btn-purple {
+            border-color: var(--purple);
+            color: var(--purple);
+            font-size: 14px;
+            padding: 12px 30px;
+        }
+
+        .btn-purple:hover {
+            background: var(--purple);
+            color: #000;
+            box-shadow: 0 0 20px var(--purple);
+        }
+
+        .btn-red {
+            border-color: var(--red);
+            color: var(--red);
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .btn-red:hover {
+            background: var(--red);
+            color: #000;
+            box-shadow: 0 0 10px var(--red);
+        }
+
+        .btn-green {
+            border-color: var(--green);
+            color: var(--green);
+            padding: 4px 10px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .btn-green:hover {
+            background: var(--green);
+            color: #000;
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .btn-add-new {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--panel-bg);
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .view-filter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 243, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            margin-bottom: 15px;
+        }
+
+        .view-filter label {
+            color: var(--cyan);
+            font-weight: bold;
+            font-size: 12px;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .view-filter select {
+            margin-bottom: 0;
+        }
+
+        .engine-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 4px;
+            min-height: 150px;
+        }
+
+        .engine-card h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            color: var(--cyan);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mark-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #222;
+            font-size: 14px;
+        }
+
+        .mark-value {
+            font-weight: bold;
+            color: var(--cyan);
+            display: inline-block;
+            text-align: right;
+        }
+
+        .tourn-info {
+            text-align: center;
+            color: var(--yellow);
+            margin-bottom: 30px;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(252, 238, 10, 0.3);
+        }
+
+        .arena {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .fighter-card {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            padding: 30px;
+            width: 350px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fighter-card:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .fighter-name {
+            font-size: 24px;
+            color: var(--cyan);
+            margin-bottom: 15px;
+            font-weight: bold;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .fighter-marks {
+            text-align: left;
+            font-size: 13px;
+            margin-bottom: 20px;
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        .fighter-marks b {
+            color: white;
+            float: right;
+        }
+
+        .rank-input {
+            width: 80px;
+            text-align: center;
+            border: 1px solid var(--cyan);
+            padding: 5px;
+            color: var(--cyan);
+            font-weight: bold;
+            background: transparent;
+            outline: none;
+            margin-bottom: 0;
+        }
+
+        .matrix-table {
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .matrix-table th {
+            background: #1a1a1a;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            color: var(--yellow);
+        }
+
+        .matrix-table td {
+            border: 1px solid var(--border-color);
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .profile-table th {
+            background: #1a1a1a;
+            text-align: center;
+            color: var(--purple);
+            border: 1px solid var(--border-color);
+        }
+
+        .profile-table td {
+            text-align: center;
+            border: 1px solid var(--border-color);
+            font-weight: bold;
+        }
+
+        .profile-table td:first-child {
+            background: #1a1a1a;
+            color: var(--text-muted);
+        }
+
+        .result-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--purple);
+            padding: 20px;
+            border-radius: 4px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .result-card h3 {
+            color: var(--purple);
+            margin-top: 0;
+        }
+
+        .winner-text {
+            font-size: 28px;
+            color: var(--green);
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--green);
+            margin: 15px 0;
+        }
+
+        .score-list {
+            text-align: left;
+            font-size: 13px;
+            color: #aaa;
+            display: inline-block;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            border: 1px solid var(--cyan);
+            padding: 30px;
+            border-radius: 4px;
+            min-width: 400px;
+            max-width: 90%;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 24px;
+            transition: 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--red);
+        }
+
+        .modal-title {
+            color: var(--cyan);
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        #m_body {
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        #m_body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #m_body::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        .modal-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>< MOTI ></h1>
+        <p class="text-muted">Аналіз та вибір ігрового рушія</p>
+    </div>
+
+    <div class="nav">
+        <div class="nav-link active" onclick="nav('alts')">Альтернативи</div>
+        <div class="nav-link" onclick="nav('crits')">Критерії</div>
+        <div class="nav-link" onclick="nav('lprs')">Експерти</div>
+        <div class="nav-link" onclick="nav('vecs')">Векторні оцінки</div>
+        <div class="nav-link" onclick="nav('tournament')" style="color: var(--yellow);">Турнір (ЛБ2)</div>
+        <div class="nav-link" onclick="nav('collective')" style="color: var(--purple);">Колективне ПР (ЛБ3)</div>
+        <div class="nav-link" onclick="nav('results')">Зведені Дані</div>
+    </div>
+
+    <div id="alts" class="section active">
+        <button class="btn btn-cyan btn-add-new" onclick="openModal('alt')">+ ДОДАТИ РУШІЙ</button>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>НАЗВА</th>
+                    <th style="text-align: right; width: 120px;">ДІЇ</th>
+                </tr>
+            </thead>
+            <tbody id="tb-alts"></tbody>
+        </table>
+    </div>
+
+    <div id="crits" class="section">
+        <button class="btn btn-cyan btn-add-new" onclick="openModal('crit')">+ ДОДАТИ КРИТЕРІЙ</button>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>НАЗВА</th>
+                    <th style="text-align: right; width: 120px;">ДІЇ</th>
+                </tr>
+            </thead>
+            <tbody id="tb-crits"></tbody>
+        </table>
+    </div>
+
+    <div id="lprs" class="section">
+        <button class="btn btn-cyan btn-add-new" onclick="openModal('lpr')">+ ДОДАТИ ЕКСПЕРТА</button>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ПОСАДА</th>
+                    <th>ОПИС</th>
+                    <th>КОМПЕТЕНТНІСТЬ</th>
+                    <th style="text-align: right; width: 120px;">ДІЇ</th>
+                </tr>
+            </thead>
+            <tbody id="tb-lprs"></tbody>
+        </table>
+    </div>
+
+    <div id="vecs" class="section">
+        <div class="view-filter">
+            <label>ОБЕРІТЬ РУШІЙ:</label>
+            <select id="viewEngineSelect" onchange="renderEngineCard()"></select>
+            <button class="btn btn-cyan" style="margin-bottom: 0; margin-left: auto;" onclick="openEngineMarksModal()">ОЦІНИТИ РУШІЙ</button>
+        </div>
+        <div class="engine-card" id="single-engine-container"></div>
+    </div>
+
+    <div id="tournament" class="section">
+        <div id="tourn-setup" style="text-align: center;">
+            <h2>ІНДИВІДУАЛЬНЕ ПР (Ігри на вибування)</h2>
+            <div style="max-width: 400px; margin: 0 auto;">
+                <select id="tournLPR"></select>
+            </div>
+            <button class="btn btn-yellow" onclick="startTournament()">РОЗПОЧАТИ ТУРНІР</button>
+        </div>
+
+        <div id="tourn-arena" style="display: none;">
+            <div class="tourn-info" id="tourn-round-info">РАУНД 1</div>
+            <div class="arena">
+                <div class="fighter-card" onclick="chooseWinner(0)">
+                    <div class="fighter-name" id="fighter1">Рушій 1</div>
+                    <div class="fighter-marks" id="fighter1-marks"></div>
+                    <div class="btn btn-cyan" style="width: 100%; margin-top: auto;">ОБРАТИ ПЕРЕМОЖЦЯ</div>
+                </div>
+                <div style="align-self: center; font-size: 24px; color: var(--red); font-weight: bold;">VS</div>
+                <div class="fighter-card" onclick="chooseWinner(1)">
+                    <div class="fighter-name" id="fighter2">Рушій 2</div>
+                    <div class="fighter-marks" id="fighter2-marks"></div>
+                    <div class="btn btn-cyan" style="width: 100%; margin-top: auto;">ОБРАТИ ПЕРЕМОЖЦЯ</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tourn-ranking" style="display: none;">
+            <h2 style="color: var(--green); text-align: center;">ТУРНІР ЗАВЕРШЕНО</h2>
+            <div style="display: flex; gap: 30px; align-items: flex-start;">
+                <div style="flex: 1; background: var(--panel-bg); padding: 20px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <h3 style="font-size: 16px; color: var(--cyan); margin-top: 0;">СТРОГИЙ ПОРЯДОК</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Альтернатива</th>
+                                <th style="text-align: right;">РАНГ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking-body"></tbody>
+                    </table>
+                    <button class="btn btn-yellow" style="width: 100%; margin-top: 10px;" onclick="saveTournamentResults()">ЗБЕРЕГТИ В БД</button>
+                </div>
+                <div style="flex: 2; background: var(--panel-bg); padding: 20px; border: 1px solid var(--border-color); border-radius: 4px; overflow-x: auto;">
+                    <h3 style="font-size: 16px; color: var(--cyan); margin-top: 0;">МАТРИЦЯ ПАРНИХ ПОРІВНЯНЬ</h3>
+                    <div id="matrix-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="collective" class="section">
+        <h2 style="text-align: center; color: var(--purple);">ПРОФІЛЬ ГОЛОСУВАННЯ ГРУПИ</h2>
+        <div style="overflow-x: auto; margin-bottom: 30px;">
+            <table class="profile-table" id="voting-profile-table"></table>
+        </div>
+        <div style="text-align: center; margin-bottom: 40px;">
+            <button class="btn btn-purple" onclick="calculateCollectiveDecision()">ОБЧИСЛИТИ КОЛЕКТИВНЕ РІШЕННЯ</button>
+        </div>
+        <div id="collective-results-container" style="display: none; gap: 20px; justify-content: center;">
+            <div class="result-card">
+                <h3>ПРАВИЛО ВІДНОСНОЇ БІЛЬШОСТІ</h3>
+                <p class="text-muted" style="font-size: 12px;">Враховуються лише перші місця, помножені на компетентність експерта.</p>
+                <div class="winner-text" id="plurality-winner">-</div>
+                <div class="score-list" id="plurality-scores"></div>
+            </div>
+            <div class="result-card">
+                <h3>ПРАВИЛО СІМПСОНА</h3>
+                <p class="text-muted" style="font-size: 12px;">Для кожної альтернативи шукається її найменша перевага над іншими у парних порівняннях (з урахуванням ваги експертів). Перемагає та, у якої цей мінімум найбільший.</p>
+                <div class="winner-text" id="simpson-winner">-</div>
+                <div class="score-list" id="simpson-scores"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="results" class="section">
+        <h2>ІНДИВІДУАЛЬНІ РІШЕННЯ В БД</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ОПР (Експерт)</th>
+                    <th>Ранг (Місце)</th>
+                    <th>Рушій</th>
+                </tr>
+            </thead>
+            <tbody id="tb-results"></tbody>
+        </table>
+    </div>
+
+    <div class="modal-overlay" id="globalModal" onclick="if(event.target===this) closeModal()">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2 class="modal-title" id="m_title">ЗАГОЛОВОК</h2>
+            <div id="m_body"></div>
+            <div class="modal-actions">
+                <button class="btn" style="border-color: #555; color: #aaa;" onclick="closeModal()">СКАСУВАТИ</button>
+                <button class="btn btn-cyan" id="m_submitBtn" onclick="submitModal()">ЗБЕРЕГТИ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:3000/api';
+
+        let editState = {
+            alt: null,
+            crit: null,
+            lpr: null,
+            current_engine_id: null,
+        };
+
+        let currentModalType = null;
+        let allAlts = [];
+        let allCrits = [];
+        let allLprs = [];
+        let allVectors = [];
+        let allResults = [];
+
+        let t_lprId = null;
+        let t_currentAlts = [];
+        let t_nextRoundAlts = [];
+        let t_eliminatedHistory = [];
+        let t_pairs = [];
+        let t_pairIndex = 0;
+        let t_roundNum = 1;
+
+        let votingProfile = {};
+        let validVoters = [];
+
+        async function nav(id) {
+            await loadData();
+            document.querySelectorAll('.section').forEach((e) => e.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach((e) => e.classList.remove('active'));
+
+            document.getElementById(id).classList.add('active');
+
+            if (window.event && window.event.target && window.event.target.classList.contains('nav-link')) {
+                window.event.target.classList.add('active');
+            } else {
+                const targetLink = Array.from(document.querySelectorAll('.nav-link')).find(el => el.getAttribute('onclick') && el.getAttribute('onclick').includes(`nav('${id}')`));
+                if (targetLink) targetLink.classList.add('active');
+            }
+
+            if (id === 'tournament') {
+                document.getElementById('tourn-setup').style.display = 'block';
+                document.getElementById('tourn-arena').style.display = 'none';
+                document.getElementById('tourn-ranking').style.display = 'none';
+            }
+
+            if (id === 'collective') {
+                buildVotingProfile();
+                document.getElementById('collective-results-container').style.display = 'none';
+            }
+        }
+
+        async function req(url, method = 'GET', body = null) {
+            try {
+                const opts = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+
+                if (body) {
+                    opts.body = JSON.stringify(body);
+                }
+
+                const res = await fetch(API + url, opts);
+                const data = await res.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                return data;
+            } catch (err) {
+                alert('Помилка:\n' + err.message);
+                throw err;
+            }
+        }
+
+        async function loadData() {
+            allAlts = await req('/alternatives');
+            allCrits = await req('/criteria');
+            allLprs = await req('/lpr');
+            allVectors = await req('/vectors');
+            allResults = await req('/results');
+
+            document.getElementById('tb-alts').innerHTML = allAlts
+                .map(
+                    (r) => `
+                        <tr>
+                            <td>${r.Alternative_id}</td>
+                            <td>${r.Alternative_name}</td>
+                            <td style="text-align: right">
+                                <button class="btn btn-green" onclick="editAlt(${r.Alternative_id}, '${r.Alternative_name}')">Р</button>
+                                <button class="btn btn-red" onclick="del('/alternatives', ${r.Alternative_id})">X</button>
+                            </td>
+                        </tr>
+                    `,
+                )
+                .join('');
+
+            document.getElementById('tb-crits').innerHTML = allCrits
+                .map(
+                    (r) => `
+                        <tr>
+                            <td>${r.Criterion_id}</td>
+                            <td>${r.Criterion_name}</td>
+                            <td style="text-align: right">
+                                <button class="btn btn-green" onclick="editCrit(${r.Criterion_id}, '${r.Criterion_name}')">Р</button>
+                                <button class="btn btn-red" onclick="del('/criteria', ${r.Criterion_id})">X</button>
+                            </td>
+                        </tr>
+                    `,
+                )
+                .join('');
+
+            document.getElementById('tb-lprs').innerHTML = allLprs
+                .map(
+                    (r) => `
+                        <tr>
+                            <td>${r.LPR_id}</td>
+                            <td>${r.LPR_name}</td>
+                            <td>${r.LPR_description}</td>
+                            <td>${r.LPR_range}</td>
+                            <td style="text-align: right">
+                                <button class="btn btn-green" onclick="editLpr(${r.LPR_id}, '${r.LPR_name}', '${r.LPR_description}', ${r.LPR_range})">Р</button>
+                                <button class="btn btn-red" onclick="del('/lpr', ${r.LPR_id})">X</button>
+                            </td>
+                        </tr>
+                    `,
+                )
+                .join('');
+
+            document.getElementById('tournLPR').innerHTML =
+                '<option value="">-- Оберіть Експерта --</option>' +
+                allLprs
+                    .map(
+                        (l) =>
+                            `<option value="${l.LPR_id}">${l.LPR_name} (Компетентність: ${l.LPR_range})</option>`,
+                    )
+                    .join('');
+
+            const viewSelect = document.getElementById('viewEngineSelect');
+            const currentViewVal = viewSelect.value;
+
+            viewSelect.innerHTML = allAlts
+                .map((a) => `<option value="${a.Alternative_id}">${a.Alternative_name}</option>`)
+                .join('');
+
+            if (currentViewVal && allAlts.some((a) => a.Alternative_id == currentViewVal)) {
+                viewSelect.value = currentViewVal;
+            }
+
+            if (document.getElementById('vecs').classList.contains('active')) {
+                renderEngineCard();
+            }
+
+            document.getElementById('tb-results').innerHTML = allResults
+                .map(
+                    (r) =>
+                        `<tr><td>${r.LPR_name}</td><td><b style="color:var(--cyan)">${r.Alternative_range}</b></td><td>${r.Alternative_name}</td></tr>`,
+                )
+                .join('');
+        }
+
+        function openModal(type, isEdit = false) {
+            currentModalType = type;
+
+            const title = document.getElementById('m_title');
+            const body = document.getElementById('m_body');
+            const btn = document.getElementById('m_submitBtn');
+
+            btn.innerText = isEdit ? 'ОНОВИТИ' : 'ДОДАТИ';
+
+            if (type === 'alt') {
+                title.innerText = isEdit ? 'РЕДАГУВАТИ РУШІЙ' : 'ДОДАТИ НОВИЙ РУШІЙ';
+                body.innerHTML = `<input type="text" id="m_inpName" placeholder="Введіть назву рушія (напр. Unity)">`;
+            } else if (type === 'crit') {
+                title.innerText = isEdit ? 'РЕДАГУВАТИ КРИТЕРІЙ' : 'ДОДАТИ НОВИЙ КРИТЕРІЙ';
+                body.innerHTML = `<input type="text" id="m_inpName" placeholder="Назва критерію (напр. Продуктивність)">`;
+            } else if (type === 'lpr') {
+                title.innerText = isEdit ? 'РЕДАГУВАТИ ЕКСПЕРТА' : 'ДОДАТИ НОВОГО ЕКСПЕРТА';
+                body.innerHTML = `
+                    <input type="text" id="m_lprName" placeholder="Посада (ПІБ)">
+                    <input type="text" id="m_lprDesc" placeholder="Опис компетенції">
+                    <input type="number" id="m_lprRange" placeholder="Компетентність (Вага від 1 до 10)">
+                `;
+            }
+
+            document.getElementById('globalModal').classList.add('active');
+
+            setTimeout(() => {
+                const firstInp = document.querySelector('#m_body input');
+                if (firstInp) {
+                    firstInp.focus();
+                }
+            }, 50);
+        }
+
+        function openEngineMarksModal() {
+            const selectedAltId = document.getElementById('viewEngineSelect').value;
+
+            if (!selectedAltId || allAlts.length === 0) {
+                return alert('Спочатку додайте та оберіть рушій!');
+            }
+
+            const engine = allAlts.find((a) => a.Alternative_id == selectedAltId);
+            currentModalType = 'engine_marks';
+            editState.current_engine_id = selectedAltId;
+
+            const title = document.getElementById('m_title');
+            const body = document.getElementById('m_body');
+            const btn = document.getElementById('m_submitBtn');
+
+            title.innerText = `ОЦІНЮВАННЯ: ${engine.Alternative_name}`;
+            btn.innerText = 'ЗБЕРЕГТИ ВСІ ОЦІНКИ';
+
+            let html = '';
+            const existingMarks = allVectors.filter((v) => v.Alternative_name === engine.Alternative_name);
+
+            if (allCrits.length === 0) {
+                html = '<p style="color:var(--red); text-align:center;">Спочатку додайте хоча б один критерій у вкладці "Критерії"!</p>';
+                btn.style.display = 'none';
+            } else {
+                btn.style.display = 'block';
+                html += '<p style="font-size: 12px; color: #888; margin-top: 0;">Залиште поле порожнім, щоб видалити оцінку.</p>';
+
+                allCrits.forEach((crit) => {
+                    const existing = existingMarks.find((m) => m.Criterion_name === crit.Criterion_name);
+                    const markValue = existing ? existing.Mark : '';
+                    const vecId = existing ? existing.Vector_id : '';
+
+                    html += `
+                        <div style="margin-bottom: 15px; border-bottom: 1px solid #222; padding-bottom: 5px;">
+                            <label style="color:var(--text-muted); font-size:12px; display:block; margin-bottom:5px;">
+                                Критерій: <span style="color:var(--cyan); font-weight:bold;">${crit.Criterion_name}</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="engine-mark-input"
+                                data-crit-id="${crit.Criterion_id}"
+                                data-vec-id="${vecId}"
+                                value="${markValue}"
+                                placeholder="Значення"
+                                style="margin-bottom:0; border-bottom:none; font-size:16px;"
+                            >
+                        </div>
+                    `;
+                });
+            }
+
+            body.innerHTML = html;
+            document.getElementById('globalModal').classList.add('active');
+
+            setTimeout(() => {
+                document.querySelector('.engine-mark-input')?.focus();
+            }, 50);
+        }
+
+        function closeModal() {
+            document.getElementById('globalModal').classList.remove('active');
+            editState = {
+                alt: null,
+                crit: null,
+                lpr: null,
+                current_engine_id: null,
+            };
+            currentModalType = null;
+        }
+
+        async function submitModal() {
+            if (currentModalType === 'alt') {
+                await saveAlt();
+            } else if (currentModalType === 'crit') {
+                await saveCrit();
+            } else if (currentModalType === 'lpr') {
+                await saveLpr();
+            } else if (currentModalType === 'engine_marks') {
+                await saveEngineMarks();
+            }
+        }
+
+        async function saveEngineMarks() {
+            const altId = editState.current_engine_id;
+            const inputs = document.querySelectorAll('.engine-mark-input');
+            const requests = [];
+
+            for (const input of inputs) {
+                const critId = input.getAttribute('data-crit-id');
+                const vecId = input.getAttribute('data-vec-id');
+                const mark = input.value.trim();
+
+                if (mark) {
+                    if (vecId) {
+                        requests.push(req(`/vectors/${vecId}`, 'PUT', {
+                            alt_id: altId,
+                            crit_id: critId,
+                            mark: mark,
+                        }));
+                    } else {
+                        requests.push(req('/vectors', 'POST', {
+                            alt_id: altId,
+                            crit_id: critId,
+                            mark: mark,
+                        }));
+                    }
+                } else if (vecId) {
+                    requests.push(req(`/vectors/${vecId}`, 'DELETE'));
+                }
+            }
+
+            try {
+                if (requests.length > 0) {
+                    document.getElementById('m_submitBtn').innerText = 'ЗБЕРЕЖЕННЯ...';
+                    await Promise.all(requests);
+                }
+
+                closeModal();
+                loadData();
+            } catch (e) {
+                alert('Сталася помилка при збереженні оцінок.');
+            }
+        }
+
+        async function saveAlt() {
+            const n = document.getElementById('m_inpName').value;
+
+            if (!n) {
+                return alert('Введіть назву!');
+            }
+
+            if (editState.alt) {
+                await req(`/alternatives/${editState.alt}`, 'PUT', { name: n });
+            } else {
+                await req('/alternatives', 'POST', { name: n });
+            }
+
+            closeModal();
+            loadData();
+        }
+
+        function editAlt(id, name) {
+            editState.alt = id;
+            openModal('alt', true);
+            document.getElementById('m_inpName').value = name;
+        }
+
+        async function saveCrit() {
+            const n = document.getElementById('m_inpName').value;
+
+            if (!n) {
+                return alert('Введіть назву!');
+            }
+
+            if (editState.crit) {
+                await req(`/criteria/${editState.crit}`, 'PUT', { name: n });
+            } else {
+                await req('/criteria', 'POST', { name: n });
+            }
+
+            closeModal();
+            loadData();
+        }
+
+        function editCrit(id, name) {
+            editState.crit = id;
+            openModal('crit', true);
+            document.getElementById('m_inpName').value = name;
+        }
+
+        async function saveLpr() {
+            const payload = {
+                name: document.getElementById('m_lprName').value,
+                description: document.getElementById('m_lprDesc').value,
+                range: document.getElementById('m_lprRange').value,
+            };
+
+            if (!payload.name) {
+                return alert('Введіть ПІБ!');
+            }
+
+            if (editState.lpr) {
+                await req(`/lpr/${editState.lpr}`, 'PUT', payload);
+            } else {
+                await req('/lpr', 'POST', payload);
+            }
+
+            closeModal();
+            loadData();
+        }
+
+        function editLpr(id, name, desc, range) {
+            editState.lpr = id;
+            openModal('lpr', true);
+            document.getElementById('m_lprName').value = name;
+            document.getElementById('m_lprDesc').value = desc;
+            document.getElementById('m_lprRange').value = range;
+        }
+
+        async function del(endpoint, id) {
+            if (confirm('ПІДТВЕРДІТЬ ЗНИЩЕННЯ ДАНИХ (Y/N)')) {
+                await req(`${endpoint}/${id}`, 'DELETE');
+                loadData();
+            }
+        }
+
+        function renderEngineCard() {
+            const selectedId = document.getElementById('viewEngineSelect').value;
+            const container = document.getElementById('single-engine-container');
+
+            if (!selectedId || allAlts.length === 0) {
+                container.innerHTML = '<p class="text-muted" style="margin:0;">Немає доданих рушіїв.</p>';
+                return;
+            }
+
+            const engine = allAlts.find((a) => a.Alternative_id == selectedId);
+            const filteredVecs = allVectors.filter((v) => v.Alternative_name === engine.Alternative_name);
+
+            let html = `<h3>ОЦІНКИ: ${engine.Alternative_name}</h3>`;
+
+            if (filteredVecs.length === 0) {
+                html += '<p class="text-muted" style="margin:0;">Оцінки відсутні. Натисніть кнопку вище, щоб заповнити.</p>';
+            } else {
+                html += filteredVecs
+                    .map(
+                        (m) => `
+                            <div class="mark-row">
+                                <span>${m.Criterion_name}</span>
+                                <span class="mark-value">${m.Mark}</span>
+                            </div>
+                        `,
+                    )
+                    .join('');
+            }
+
+            container.innerHTML = html;
+        }
+
+        function startTournament() {
+            t_lprId = document.getElementById('tournLPR').value;
+
+            if (!t_lprId) {
+                return alert('Оберіть ОПР!');
+            }
+
+            if (allAlts.length < 2) {
+                return alert('Мінімум 2 рушії!');
+            }
+
+            document.getElementById('tourn-setup').style.display = 'none';
+            document.getElementById('tourn-arena').style.display = 'block';
+
+            t_currentAlts = [...allAlts];
+            t_eliminatedHistory = [];
+            t_roundNum = 1;
+            prepareRound();
+        }
+
+        function prepareRound() {
+            t_pairs = [];
+            t_nextRoundAlts = [];
+            t_pairIndex = 0;
+
+            for (let i = 0; i < t_currentAlts.length; i += 2) {
+                if (i + 1 < t_currentAlts.length) {
+                    t_pairs.push([t_currentAlts[i], t_currentAlts[i + 1]]);
+                } else {
+                    t_nextRoundAlts.push(t_currentAlts[i]);
+                }
+            }
+
+            document.getElementById('tourn-round-info').innerText = `РАУНД ${t_roundNum} (Залишилось рушіїв: ${t_currentAlts.length})`;
+            showPair();
+        }
+
+        function getMarksHtml(altName) {
+            const marks = allVectors.filter((v) => v.Alternative_name === altName);
+
+            if (marks.length === 0) {
+                return '<i>Оцінки відсутні</i>';
+            }
+
+            return marks
+                .map((m) => `<div>${m.Criterion_name}: <b style="color:var(--cyan)">${m.Mark}</b></div>`)
+                .join('');
+        }
+
+        function showPair() {
+            if (t_pairIndex >= t_pairs.length) {
+                if (t_nextRoundAlts.length === 1) {
+                    finishTournament(t_nextRoundAlts[0]);
+                } else {
+                    t_currentAlts = [...t_nextRoundAlts];
+                    t_roundNum++;
+                    prepareRound();
+                }
+                return;
+            }
+
+            const p1 = t_pairs[t_pairIndex][0];
+            const p2 = t_pairs[t_pairIndex][1];
+
+            document.getElementById('fighter1').innerText = p1.Alternative_name;
+            document.getElementById('fighter1-marks').innerHTML = getMarksHtml(p1.Alternative_name);
+            document.getElementById('fighter2').innerText = p2.Alternative_name;
+            document.getElementById('fighter2-marks').innerHTML = getMarksHtml(p2.Alternative_name);
+        }
+
+        function chooseWinner(idx) {
+            t_nextRoundAlts.push(t_pairs[t_pairIndex][idx]);
+            t_eliminatedHistory.push(t_pairs[t_pairIndex][1 - idx]);
+            t_pairIndex++;
+            showPair();
+        }
+
+        function finishTournament(winner) {
+            document.getElementById('tourn-arena').style.display = 'none';
+            document.getElementById('tourn-ranking').style.display = 'block';
+
+            const finalRanking = [winner].concat(t_eliminatedHistory.reverse());
+            let html = '';
+
+            finalRanking.forEach((alt, index) => {
+                html += `
+                    <tr>
+                        <td>${index === 0 ? '👑 ' : ''}${alt.Alternative_name}</td>
+                        <td style="text-align: right;">
+                            <input
+                                type="number"
+                                class="rank-input rank-val"
+                                data-id="${alt.Alternative_id}"
+                                data-name="${alt.Alternative_name}"
+                                value="${index + 1}"
+                                oninput="drawMatrix()"
+                            >
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('ranking-body').innerHTML = html;
+            drawMatrix();
+        }
+
+        function drawMatrix() {
+            const inputs = Array.from(document.querySelectorAll('.rank-val'));
+            const altsData = inputs.map((inp) => ({
+                id: inp.getAttribute('data-id'),
+                name: inp.getAttribute('data-name'),
+                rank: parseInt(inp.value) || 999,
+            }));
+
+            let html = '<table class="matrix-table"><tr><th></th>';
+            altsData.forEach((col) => {
+                html += `<th>${col.name}</th>`;
+            });
+            html += '</tr>';
+
+            altsData.forEach((row) => {
+                html += `<tr><th>${row.name}</th>`;
+
+                altsData.forEach((col) => {
+                    if (row.id === col.id) {
+                        html += '<td style="color:var(--text-muted)">=</td>';
+                    } else if (row.rank < col.rank) {
+                        html += '<td style="color:var(--green)">&gt;</td>';
+                    } else if (row.rank > col.rank) {
+                        html += '<td style="color:var(--red)">&lt;</td>';
+                    } else {
+                        html += '<td style="color:var(--text-muted)">=</td>';
+                    }
+                });
+
+                html += '</tr>';
+            });
+
+            html += '</table>';
+            document.getElementById('matrix-container').innerHTML = html;
+        }
+
+        async function saveTournamentResults() {
+            const inputs = document.querySelectorAll('.rank-val');
+            const rankings = [];
+            const usedRanks = new Set();
+
+            for (const input of inputs) {
+                const r = parseInt(input.value);
+
+                if (!r || r < 1 || r > allAlts.length) {
+                    return alert(`Ранги від 1 до ${allAlts.length}`);
+                }
+
+                if (usedRanks.has(r)) {
+                    return alert('Дублікат рангу! Вимога: СТРОГИЙ ПОРЯДОК.');
+                }
+
+                usedRanks.add(r);
+                rankings.push({
+                    alt_id: input.getAttribute('data-id'),
+                    range: r,
+                });
+            }
+
+            for (let i = 1; i <= allAlts.length; i++) {
+                if (!usedRanks.has(i)) {
+                    return alert(`Пропущено ранг ${i}.`);
+                }
+            }
+
+            await req('/results', 'POST', { lpr_id: t_lprId, rankings: rankings });
+            alert('Збережено!');
+            nav('results');
+        }
+
+        function buildVotingProfile() {
+            votingProfile = {};
+            validVoters = [];
+
+            allResults.forEach((r) => {
+                if (!votingProfile[r.LPR_name]) {
+                    votingProfile[r.LPR_name] = [];
+                }
+                votingProfile[r.LPR_name].push({
+                    name: r.Alternative_name,
+                    rank: parseInt(r.Alternative_range),
+                });
+            });
+
+            let maxRanks = 0;
+
+            for (const lprName in votingProfile) {
+                votingProfile[lprName].sort((a, b) => a.rank - b.rank);
+
+                if (votingProfile[lprName].length > maxRanks) {
+                    maxRanks = votingProfile[lprName].length;
+                }
+
+                const fullLprData = allLprs.find((l) => l.LPR_name === lprName);
+                if (fullLprData) {
+                    validVoters.push({
+                        name: lprName,
+                        weight: parseInt(fullLprData.LPR_range) || 1,
+                    });
+                }
+            }
+
+            if (validVoters.length === 0) {
+                document.getElementById('voting-profile-table').innerHTML =
+                    '<tr><td style="padding:20px; color:var(--red);">Немає даних турніру. Проведіть хоча б один турнір (ЛБ2).</td></tr>';
+                return;
+            }
+
+            let html = '<tr><th>Місце \\ Експерт</th>';
+            validVoters.forEach((v) => {
+                html += `<th>${v.name}<br><span style="font-size:10px; color:#aaa;">Компетентність: ${v.weight}</span></th>`;
+            });
+            html += '</tr>';
+
+            for (let i = 0; i < maxRanks; i++) {
+                html += `<tr><td>${i + 1} місце</td>`;
+                validVoters.forEach((v) => {
+                    const item = votingProfile[v.name][i];
+                    html += `<td>${item ? item.name : '-'}</td>`;
+                });
+                html += '</tr>';
+            }
+
+            document.getElementById('voting-profile-table').innerHTML = html;
+        }
+
+        function calculateCollectiveDecision() {
+            if (validVoters.length === 0) {
+                return alert('Немає даних!');
+            }
+
+            const pluralityScores = {};
+            const simpsonScores = {};
+
+            allAlts.forEach((a) => {
+                pluralityScores[a.Alternative_name] = 0;
+                simpsonScores[a.Alternative_name] = 0;
+            });
+
+            validVoters.forEach((voter) => {
+                const ranking = votingProfile[voter.name];
+                const W = voter.weight;
+
+                ranking.forEach((alt, index) => {
+                    if (index === 0 && pluralityScores[alt.name] !== undefined) {
+                        pluralityScores[alt.name] += W;
+                    }
+                });
+            });
+
+            allAlts.forEach((altA) => {
+                const nameA = altA.Alternative_name;
+                let minSupport = Infinity;
+
+                allAlts.forEach((altB) => {
+                    const nameB = altB.Alternative_name;
+
+                    if (nameA === nameB) return;
+
+                    let supportAB = 0;
+
+                    validVoters.forEach((voter) => {
+                        const ranking = votingProfile[voter.name];
+                        const rankA = ranking.findIndex((r) => r.name === nameA);
+                        const rankB = ranking.findIndex((r) => r.name === nameB);
+
+                        const rA = rankA !== -1 ? rankA : 999;
+                        const rB = rankB !== -1 ? rankB : 999;
+
+                        if (rA < rB) {
+                            supportAB += voter.weight;
+                        }
+                    });
+
+                    if (supportAB < minSupport) {
+                        minSupport = supportAB;
+                    }
+                });
+
+                simpsonScores[nameA] = minSupport === Infinity ? 0 : minSupport;
+            });
+
+            const pluSorted = Object.entries(pluralityScores).sort((a, b) => b[1] - a[1]);
+            document.getElementById('plurality-winner').innerText = pluSorted[0][0];
+            document.getElementById('plurality-scores').innerHTML = pluSorted
+                .map((item) => `<div>${item[0]}: <b>${item[1]} балів</b></div>`)
+                .join('');
+
+            const simSorted = Object.entries(simpsonScores).sort((a, b) => b[1] - a[1]);
+            document.getElementById('simpson-winner').innerText = simSorted[0][0];
+            document.getElementById('simpson-scores').innerHTML = simSorted
+                .map((item) => `<div>${item[0]}: <b>${item[1]} мін. переваг</b></div>`)
+                .join('');
+
+            document.getElementById('collective-results-container').style.display = 'flex';
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
